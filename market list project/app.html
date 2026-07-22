@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apps - Gerenciador</title>
+  
+  <meta name="theme-color" content="#4CAF50">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background-color: #f4f6f8; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h1 { color: #2c3e50; text-align: center; font-size: 28px; margin-bottom: 30px; }
+
+    /* Seletor de aplicativo */
+    .app-selector { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; }
+    .app-btn { padding: 12px 24px; font-size: 16px; border: 2px solid #4CAF50; background: white; color: #4CAF50; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+    .app-btn.active { background-color: #4CAF50; color: white; }
+    .app-btn:hover { transform: scale(1.05); }
+
+    /* Seções do app */
+    .app-content { display: none; }
+    .app-content.active { display: block; }
+
+    /* Modo criação/leitura */
+    .mode-buttons { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; }
+    .mode-btn { padding: 12px 24px; font-size: 16px; border: 2px solid #4CAF50; background: white; color: #4CAF50; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+    .mode-btn.active { background-color: #4CAF50; color: white; }
+    .mode-btn:hover { transform: scale(1.05); }
+
+    .mode-section { display: none; }
+    .mode-section.active { display: block; }
+
+    /* Lista de Compras */
+    .topico-container { margin-bottom: 25px; padding: 15px; background: #f9f9f9; border-radius: 8px; border-left: 4px solid #4CAF50; }
+    .topico-header { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; flex-wrap: wrap; }
+    .topico-input { flex: 1; padding: 10px; font-size: 16px; font-weight: bold; border: 1px solid #ddd; border-radius: 6px; min-width: 150px; }
+    .btn-remover-topico { background-color: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; flex-shrink: 0; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+
+    .itens-container { margin-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .item-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .item-input { flex: 1; padding: 8px; font-size: 14px; border: 1px solid #ddd; border-radius: 6px; min-width: 100px; }
+    .btn-remover-item { background-color: #e74c3c; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+
+    .btn-adicionar-item { background-color: #3498db; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; margin-top: 8px; }
+    .btn-adicionar-topico { background-color: #4CAF50; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; margin-top: 20px; }
+
+    /* Modo Leitura */
+    .topico-leitura { margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+    .topico-header-leitura { display: flex; align-items: center; gap: 10px; padding: 15px; background: #f5f5f5; cursor: pointer; user-select: none; transition: background 0.2s; }
+    .topico-header-leitura:hover { background: #efefef; }
+    .topico-header-leitura.expanded { background: #e8f5e9; }
+    .arrow { font-size: 18px; transition: transform 0.2s; display: inline-block; }
+    .arrow.rotated { transform: rotate(90deg); }
+    .topico-nome-leitura { font-size: 18px; font-weight: bold; color: #2c3e50; flex: 1; }
+
+    .itens-leitura { display: none; padding: 0 15px 15px 15px; background: white; }
+    .itens-leitura.visible { display: block; }
+    .item-leitura { display: flex; align-items: center; gap: 12px; padding: 10px; border-left: 3px solid #4CAF50; margin-bottom: 8px; background: #f9f9f9; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+    .item-leitura:hover { background: #f0f0f0; }
+    .item-leitura:last-child { margin-bottom: 0; }
+    .item-checkbox { width: 22px; height: 22px; min-width: 22px; cursor: pointer; accent-color: #4CAF50; }
+    .item-texto { flex: 1; font-size: 16px; color: #333; }
+    .item-leitura.marcado .item-texto { text-decoration: line-through; color: #999; }
+    .item-leitura.marcado { background: #e8f5e9; opacity: 0.7; }
+    .btn-limpar-marcacoes { background-color: #95a5a6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; margin-top: 15px; }
+    .btn-limpar-marcacoes:hover { background-color: #7f8c8d; }
+
+    /* Agenda */
+    .dia-input-container { display: flex; gap: 10px; margin-bottom: 15px; }
+    .dia-nome-input { flex: 1; padding: 10px; font-size: 14px; border: 1px solid #ddd; border-radius: 6px; }
+    .btn-salvar-dia { background-color: #4CAF50; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 id="app-title">📱 Apps</h1>
+    
+    <div class="app-selector">
+      <a href="../" style="text-decoration: none;">
+        <button class="app-btn" style="background-color: #95a5a6; color: white; border-color: #95a5a6;">⬅️ Voltar</button>
+      </a>
+    </div>
+
+    <!-- APP LISTA DE COMPRAS -->
+    <div id="app-compras" class="app-content active">
+      <div class="mode-buttons">
+        <button class="mode-btn active" onclick="mudarModoCompras('criacao')">✏️ Criar</button>
+        <button class="mode-btn" onclick="mudarModoCompras('leitura')">👁️ Ler</button>
+      </div>
+
+      <div id="modo-criacao-compras" class="mode-section active">
+        <div id="topicos-container"></div>
+        <button class="btn-adicionar-topico" onclick="adicionarTopico()">+ Adicionar Tópico</button>
+      </div>
+
+      <div id="modo-leitura-compras" class="mode-section">
+        <div id="topicos-leitura"></div>
+      </div>
+    </div>
+
+    <!-- APP AGENDA -->
+    <div id="app-agenda" class="app-content">
+      <div class="mode-buttons">
+        <button class="mode-btn active" onclick="mudarModoAgenda('criacao')">✏️ Criar</button>
+        <button class="mode-btn" onclick="mudarModoAgenda('leitura')">👁️ Ler</button>
+      </div>
+
+      <div id="modo-criacao-agenda" class="mode-section active">
+        <div class="dia-input-container">
+          <input type="text" id="dia-nome" class="dia-nome-input" placeholder="Ex: Segunda 01/01..." onkeypress="if(event.key==='Enter') {adicionarDia(); event.preventDefault();}">
+          <button type="button" class="btn-salvar-dia" onclick="adicionarDia(); return false;">Adicionar</button>
+        </div>
+        <div id="dias-container-criacao"></div>
+      </div>
+
+      <div id="modo-leitura-agenda" class="mode-section">
+        <div id="dias-container-leitura"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DADOS =====
+    let dadosCompras = (() => {
+      try {
+        const data = JSON.parse(localStorage.getItem('lista_compras_v2'));
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    })();
+    
+    let dadosAgenda = (() => {
+      try {
+        const data = JSON.parse(localStorage.getItem('agenda_v1'));
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    })();
+    let appAtual = 'compras';
+    let modoAtualCompras = 'criacao';
+    let modoAtualAgenda = 'criacao';
+    let topicosExpandidos = {};
+    let diasExpandidos = {};
+
+    function salvarCompras() {
+      localStorage.setItem('lista_compras_v2', JSON.stringify(dadosCompras));
+    }
+
+    function salvarAgenda() {
+      localStorage.setItem('agenda_v1', JSON.stringify(dadosAgenda));
+    }
+
+    function mudarApp(app) {
+      appAtual = app;
+      document.querySelectorAll('.app-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.querySelectorAll('.app-content').forEach(el => el.classList.remove('active'));
+      document.getElementById(`app-${app}`).classList.add('active');
+      
+      if (app === 'compras') renderizarCriacaoCompras();
+      else renderizarCriacaoAgenda();
+    }
+
+    // ===== LISTA DE COMPRAS =====
+    function mudarModoCompras(modo) {
+      modoAtualCompras = modo;
+      document.querySelectorAll('#app-compras .mode-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('modo-criacao-compras').classList.toggle('active', modo === 'criacao');
+      document.getElementById('modo-leitura-compras').classList.toggle('active', modo === 'leitura');
+      
+      if (modo === 'leitura') renderizarLeituraCompras();
+      else renderizarCriacaoCompras();
+    }
+
+    function adicionarTopico() {
+      dadosCompras.push({ id: Date.now(), nome: '', itens: [] });
+      salvarCompras();
+      renderizarCriacaoCompras();
+    }
+
+    function removerTopico(topicoId) {
+      dadosCompras = dadosCompras.filter(t => t.id !== topicoId);
+      salvarCompras();
+      renderizarCriacaoCompras();
+    }
+
+    function atualizarNomeTopico(topicoId, novoNome) {
+      const topico = dadosCompras.find(t => t.id === topicoId);
+      if (topico) {
+        topico.nome = novoNome;
+        salvarCompras();
+      }
+    }
+
+    function adicionarItem(topicoId) {
+      const topico = dadosCompras.find(t => t.id === topicoId);
+      if (topico) {
+        topico.itens.push({ id: Date.now(), nome: '', marcado: false });
+        salvarCompras();
+        renderizarCriacaoCompras();
+      }
+    }
+
+    function removerItem(topicoId, itemId) {
+      const topico = dadosCompras.find(t => t.id === topicoId);
+      if (topico) {
+        topico.itens = topico.itens.filter(i => i.id !== itemId);
+        salvarCompras();
+        renderizarCriacaoCompras();
+      }
+    }
+
+    function atualizarNomeItem(topicoId, itemId, novoNome) {
+      const topico = dadosCompras.find(t => t.id === topicoId);
+      if (topico) {
+        const item = topico.itens.find(i => i.id === itemId);
+        if (item) {
+          item.nome = novoNome;
+          salvarCompras();
+        }
+      }
+    }
+
+    function alternarItem(topicoId, itemId) {
+      const topico = dadosCompras.find(t => t.id === topicoId);
+      if (topico) {
+        const item = topico.itens.find(i => i.id === itemId);
+        if (item) {
+          item.marcado = !item.marcado;
+          salvarCompras();
+          renderizarLeituraCompras();
+        }
+      }
+    }
+
+    function limparMarcacoes() {
+      dadosCompras.forEach(topico => {
+        topico.itens.forEach(item => {
+          item.marcado = false;
+        });
+      });
+      salvarCompras();
+      renderizarLeituraCompras();
+    }
+
+    function renderizarCriacaoCompras() {
+      const container = document.getElementById('topicos-container');
+      container.innerHTML = '';
+      
+      dadosCompras.forEach(topico => {
+        const topicoDiv = document.createElement('div');
+        topicoDiv.className = 'topico-container';
+        
+        topicoDiv.innerHTML = `
+          <div class="topico-header">
+            <input 
+              type="text" 
+              class="topico-input" 
+              value="${topico.nome}" 
+              placeholder="Ex: Açougue, Limpeza..."
+              onchange="atualizarNomeTopico(${topico.id}, this.value)"
+            >
+            <button type="button" class="btn-remover-topico" onclick="removerTopico(${topico.id}); return false;">🗑️ Remover</button>
+          </div>
+          <div class="itens-container" id="itens-${topico.id}"></div>
+          <button class="btn-adicionar-item" onclick="adicionarItem(${topico.id})">+ Adicionar Item</button>
+        `;
+        
+        container.appendChild(topicoDiv);
+        
+        const itensDiv = document.getElementById(`itens-${topico.id}`);
+        topico.itens.forEach(item => {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'item-row';
+          itemDiv.innerHTML = `
+            <input 
+              type="text" 
+              class="item-input" 
+              value="${item.nome}" 
+              placeholder="Ex: Carne, Frango..."
+              onchange="atualizarNomeItem(${topico.id}, ${item.id}, this.value)"
+            >
+            <button type="button" class="btn-remover-item" onclick="removerItem(${topico.id}, ${item.id}); return false;">X</button>
+          `;
+          itensDiv.appendChild(itemDiv);
+        });
+      });
+    }
+
+    function renderizarLeituraCompras() {
+      const container = document.getElementById('topicos-leitura');
+      container.innerHTML = '';
+      
+      dadosCompras.forEach(topico => {
+        const topicoDiv = document.createElement('div');
+        topicoDiv.className = 'topico-leitura';
+        topicoDiv.id = `topico-leitura-${topico.id}`;
+        
+        const header = document.createElement('div');
+        header.className = 'topico-header-leitura' + (topicosExpandidos[topico.id] ? ' expanded' : '');
+        header.innerHTML = `
+          <span class="arrow${topicosExpandidos[topico.id] ? ' rotated' : ''}">▶</span>
+          <span class="topico-nome-leitura">${topico.nome || 'Sem título'}</span>
+        `;
+        header.onclick = () => toggleTopico(topico.id);
+        
+        const itensList = document.createElement('div');
+        itensList.className = 'itens-leitura' + (topicosExpandidos[topico.id] ? ' visible' : '');
+        itensList.id = `itens-leitura-${topico.id}`;
+        
+        topico.itens.forEach(item => {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'item-leitura' + (item.marcado ? ' marcado' : '');
+          
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'item-checkbox';
+          checkbox.checked = item.marcado;
+          checkbox.onchange = (e) => {
+            e.stopPropagation();
+            alternarItem(topico.id, item.id);
+          };
+          
+          const texto = document.createElement('span');
+          texto.className = 'item-texto';
+          texto.textContent = item.nome || '(sem nome)';
+          
+          itemDiv.appendChild(checkbox);
+          itemDiv.appendChild(texto);
+          itensList.appendChild(itemDiv);
+        });
+        
+        topicoDiv.appendChild(header);
+        topicoDiv.appendChild(itensList);
+        container.appendChild(topicoDiv);
+      });
+      
+      const btnLimpar = document.createElement('button');
+      btnLimpar.className = 'btn-limpar-marcacoes';
+      btnLimpar.textContent = '🔄 Limpar Marcações';
+      btnLimpar.onclick = limparMarcacoes;
+      container.appendChild(btnLimpar);
+    }
+
+    function toggleTopico(topicoId) {
+      topicosExpandidos[topicoId] = !topicosExpandidos[topicoId];
+      renderizarLeituraCompras();
+    }
+
+    // ===== AGENDA =====
+    function mudarModoAgenda(modo) {
+      modoAtualAgenda = modo;
+      document.querySelectorAll('#app-agenda .mode-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('modo-criacao-agenda').classList.toggle('active', modo === 'criacao');
+      document.getElementById('modo-leitura-agenda').classList.toggle('active', modo === 'leitura');
+      
+      if (modo === 'leitura') renderizarLeituraAgenda();
+      else renderizarCriacaoAgenda();
+    }
+
+    function adicionarDia() {
+      const nomeInput = document.getElementById('dia-nome');
+      const valor = nomeInput.value.trim();
+      
+      if (valor !== '') {
+        dadosAgenda.push({ 
+          id: Date.now(), 
+          nome: valor, 
+          atividades: [] 
+        });
+        salvarAgenda();
+        nomeInput.value = '';
+        renderizarCriacaoAgenda();
+      }
+    }
+
+    function removerDia(diaId) {
+      dadosAgenda = dadosAgenda.filter(d => d.id !== diaId);
+      salvarAgenda();
+      renderizarCriacaoAgenda();
+    }
+
+    function atualizarNomeDia(diaId, novoNome) {
+      const dia = dadosAgenda.find(d => d.id === diaId);
+      if (dia) {
+        dia.nome = novoNome;
+        salvarAgenda();
+      }
+    }
+
+    function adicionarAtividade(diaId) {
+      const dia = dadosAgenda.find(d => d.id === diaId);
+      if (dia) {
+        dia.atividades.push({ id: Date.now(), nome: '', marcado: false });
+        salvarAgenda();
+        renderizarCriacaoAgenda();
+      }
+    }
+
+    function removerAtividade(diaId, atividadeId) {
+      const dia = dadosAgenda.find(d => d.id === diaId);
+      if (dia) {
+        dia.atividades = dia.atividades.filter(a => a.id !== atividadeId);
+        salvarAgenda();
+        renderizarCriacaoAgenda();
+      }
+    }
+
+    function atualizarNomeAtividade(diaId, atividadeId, novoNome) {
+      const dia = dadosAgenda.find(d => d.id === diaId);
+      if (dia) {
+        const atividade = dia.atividades.find(a => a.id === atividadeId);
+        if (atividade) {
+          atividade.nome = novoNome;
+          salvarAgenda();
+        }
+      }
+    }
+
+    function renderizarCriacaoAgenda() {
+      const container = document.getElementById('dias-container-criacao');
+      container.innerHTML = '';
+      
+      dadosAgenda.forEach(dia => {
+        const diaDiv = document.createElement('div');
+        diaDiv.className = 'topico-container';
+        
+        diaDiv.innerHTML = `
+          <div class="topico-header">
+            <input 
+              type="text" 
+              class="topico-input" 
+              value="${dia.nome}" 
+              placeholder="Ex: Segunda 01/01..."
+              onchange="atualizarNomeDia(${dia.id}, this.value)"
+            >
+            <button type="button" class="btn-remover-topico" onclick="removerDia(${dia.id}); return false;">🗑️ Remover</button>
+          </div>
+          <div class="itens-container" id="atividades-criacao-${dia.id}"></div>
+          <button class="btn-adicionar-item" onclick="adicionarAtividade(${dia.id})">+ Adicionar Atividade</button>
+        `;
+        
+        container.appendChild(diaDiv);
+        
+        const atividadesDiv = document.getElementById(`atividades-criacao-${dia.id}`);
+        dia.atividades.forEach(atividade => {
+          const atividadeDiv = document.createElement('div');
+          atividadeDiv.className = 'item-row';
+          atividadeDiv.innerHTML = `
+            <input 
+              type="text" 
+              class="item-input" 
+              value="${atividade.nome}" 
+              placeholder="Ex: 19:00 - Compras, 07:10 - Estudar..."
+              onchange="atualizarNomeAtividade(${dia.id}, ${atividade.id}, this.value)"
+            >
+            <button type="button" class="btn-remover-item" onclick="removerAtividade(${dia.id}, ${atividade.id}); return false;">X</button>
+          `;
+          atividadesDiv.appendChild(atividadeDiv);
+        });
+      });
+    }
+
+    function renderizarLeituraAgenda() {
+      const container = document.getElementById('dias-container-leitura');
+      container.innerHTML = '';
+      
+      dadosAgenda.forEach(dia => {
+        const diaDiv = document.createElement('div');
+        diaDiv.className = 'topico-leitura';
+        diaDiv.id = `dia-leitura-${dia.id}`;
+        
+        const header = document.createElement('div');
+        header.className = 'topico-header-leitura' + (diasExpandidos[dia.id] ? ' expanded' : '');
+        header.innerHTML = `
+          <span class="arrow${diasExpandidos[dia.id] ? ' rotated' : ''}">▶</span>
+          <span class="topico-nome-leitura">${dia.nome}</span>
+        `;
+        header.onclick = () => toggleDia(dia.id);
+        
+        const atividadesList = document.createElement('div');
+        atividadesList.className = 'itens-leitura' + (diasExpandidos[dia.id] ? ' visible' : '');
+        atividadesList.id = `atividades-leitura-${dia.id}`;
+        
+        dia.atividades.forEach(atividade => {
+          const atividadeDiv = document.createElement('div');
+          atividadeDiv.className = 'item-leitura' + (atividade.marcado ? ' marcado' : '');
+          
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'item-checkbox';
+          checkbox.checked = atividade.marcado;
+          checkbox.onchange = (e) => {
+            e.stopPropagation();
+            alternarAtividade(dia.id, atividade.id);
+          };
+          
+          const texto = document.createElement('span');
+          texto.className = 'item-texto';
+          texto.textContent = atividade.nome || '(sem atividade)';
+          
+          atividadeDiv.appendChild(checkbox);
+          atividadeDiv.appendChild(texto);
+          atividadesList.appendChild(atividadeDiv);
+        });
+        
+        diaDiv.appendChild(header);
+        diaDiv.appendChild(atividadesList);
+        container.appendChild(diaDiv);
+      });
+      
+      const btnLimpar = document.createElement('button');
+      btnLimpar.className = 'btn-limpar-marcacoes';
+      btnLimpar.textContent = '🔄 Limpar Marcações';
+      btnLimpar.onclick = limparMarcacoesAgenda;
+      container.appendChild(btnLimpar);
+    }
+
+    function toggleDia(diaId) {
+      diasExpandidos[diaId] = !diasExpandidos[diaId];
+      renderizarLeituraAgenda();
+    }
+
+    function alternarAtividade(diaId, atividadeId) {
+      const dia = dadosAgenda.find(d => d.id === diaId);
+      if (dia) {
+        const atividade = dia.atividades.find(a => a.id === atividadeId);
+        if (atividade) {
+          atividade.marcado = !atividade.marcado;
+          salvarAgenda();
+          renderizarLeituraAgenda();
+        }
+      }
+    }
+
+    function limparMarcacoesAgenda() {
+      dadosAgenda.forEach(dia => {
+        dia.atividades.forEach(atividade => {
+          atividade.marcado = false;
+        });
+      });
+      salvarAgenda();
+      renderizarLeituraAgenda();
+    }
+
+    // Inicializar
+    const params = new URLSearchParams(window.location.search);
+    const appSelecionado = params.has('app') ? params.get('app') : 'compras';
+    
+    if (appSelecionado === 'agenda') {
+      appAtual = 'agenda';
+      document.getElementById('app-title').textContent = '📅 Agenda';
+      document.getElementById('app-compras').classList.remove('active');
+      document.getElementById('app-agenda').classList.add('active');
+      renderizarCriacaoAgenda();
+    } else {
+      appAtual = 'compras';
+      document.getElementById('app-title').textContent = '🛒 Lista de Compras';
+      renderizarCriacaoCompras();
+    }
+  </script>
+</body>
+</html>

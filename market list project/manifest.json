@@ -1,0 +1,15 @@
+{
+  "short_name": "Compras",
+  "name": "Lista de Compras da Mamãe",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3081/3081559.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#ffffff",
+  "theme_color": "#4CAF50",
+  "display": "standalone"
+}
