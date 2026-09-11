@@ -184,6 +184,8 @@
     let diasExpandidos = {};
     const FORMATO_COMPARTILHAMENTO = 'LST1';
     const VERSAO_COMPARTILHAMENTO = 1;
+    const ENDERECO_PUBLICO = 'https://listermaster.github.io';
+    const CAMINHO_APLICACAO = '/market%20list%20project/app.html';
 
     function salvarCompras() {
       localStorage.setItem('lista_compras_v2', JSON.stringify(dadosCompras));
@@ -263,8 +265,7 @@
       const campo = document.getElementById('codigo-compartilhamento');
       const codigo = codificarCompartilhamento(dadosCompras);
       campo.value = codigo;
-      const enderecoAtual = window.location.href.split('?')[0].split('#')[0];
-      document.getElementById('link-compartilhamento').value = `${enderecoAtual}?app=compras&lista=${encodeURIComponent(codigo)}`;
+      document.getElementById('link-compartilhamento').value = `${ENDERECO_PUBLICO}${CAMINHO_APLICACAO}?app=compras&lista=${encodeURIComponent(codigo)}`;
       definirMensagemCompartilhamento('mensagem-compartilhar', 'Código gerado com o estado atual da lista.', false);
     }
 
@@ -305,6 +306,7 @@
         topicosExpandidos = {};
         renderizarCriacaoCompras();
         if (modoAtualCompras === 'leitura') renderizarLeituraCompras();
+        campo.value = '';
         definirMensagemCompartilhamento('mensagem-importar', 'Lista importada com sucesso.', false);
       } catch (erro) {
         definirMensagemCompartilhamento('mensagem-importar', erro.message || 'Não foi possível importar a lista.', true);
