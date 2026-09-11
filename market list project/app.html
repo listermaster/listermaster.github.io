@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apps - Gerenciador</title>
+  <title>Listas - Gerenciador</title>
   
   <meta name="theme-color" content="#4CAF50">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -69,6 +69,20 @@
     .btn-limpar-marcacoes { background-color: #95a5a6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; margin-top: 15px; }
     .btn-limpar-marcacoes:hover { background-color: #7f8c8d; }
 
+    .compartilhamento { margin-bottom: 25px; padding: 15px; background: #eef7ee; border: 1px solid #c8e6c9; border-radius: 8px; }
+    .compartilhamento-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-compartilhamento { flex: 1; min-width: 150px; padding: 10px 14px; border: 1px solid #4CAF50; border-radius: 6px; background: white; color: #2e7d32; cursor: pointer; font-size: 14px; font-weight: bold; }
+    .btn-compartilhamento:hover { background: #e8f5e9; }
+    .btn-recolher-compartilhamento { display: none; flex: 0 0 auto; min-width: 46px; padding: 10px 14px; border: 1px solid #95a5a6; border-radius: 6px; background: white; color: #5f6b6d; cursor: pointer; font-size: 16px; font-weight: bold; }
+    .btn-recolher-compartilhamento:hover { background: #f1f3f3; }
+    .compartilhamento-painel { display: none; margin-top: 15px; }
+    .compartilhamento-painel.visivel { display: block; }
+    .compartilhamento textarea { width: 100%; min-height: 100px; padding: 10px; border: 1px solid #bdbdbd; border-radius: 6px; resize: vertical; font: 12px monospace; }
+    .compartilhamento-confirmar { margin-top: 8px; padding: 9px 14px; border: none; border-radius: 6px; background: #4CAF50; color: white; cursor: pointer; font-weight: bold; }
+    .compartilhamento-mensagem { margin: 10px 0 0; font-size: 14px; line-height: 1.4; }
+    .compartilhamento-mensagem.erro { color: #c0392b; }
+    .compartilhamento-mensagem.sucesso { color: #2e7d32; }
+
     /* Agenda */
     .dia-input-container { display: flex; gap: 10px; margin-bottom: 15px; }
     .dia-nome-input { flex: 1; padding: 10px; font-size: 14px; border: 1px solid #ddd; border-radius: 6px; }
@@ -78,19 +92,39 @@
 <body>
 
   <div class="container">
-    <h1 id="app-title">📱 Apps</h1>
+    <h1 id="app-title"> Apps</h1>
     
     <div class="app-selector">
       <a href="../" style="text-decoration: none;">
-        <button class="app-btn" style="background-color: #95a5a6; color: white; border-color: #95a5a6;">⬅️ Voltar</button>
+        <button class="app-btn" style="background-color: #95a5a6; color: white; border-color: #95a5a6;">Voltar</button>
       </a>
     </div>
 
     <!-- APP LISTA DE COMPRAS -->
     <div id="app-compras" class="app-content active">
       <div class="mode-buttons">
-        <button class="mode-btn active" onclick="mudarModoCompras('criacao')">✏️ Criar</button>
-        <button class="mode-btn" onclick="mudarModoCompras('leitura')">👁️ Ler</button>
+        <button class="mode-btn active" onclick="mudarModoCompras('criacao')">Criar</button>
+        <button class="mode-btn" onclick="mudarModoCompras('leitura')">Ler</button>
+      </div>
+
+      <div class="compartilhamento">
+        <div class="compartilhamento-acoes">
+          <button type="button" class="btn-compartilhamento" onclick="alternarPainelCompartilhamento('compartilhar')">Compartilhar lista</button>
+          <button type="button" class="btn-compartilhamento" onclick="alternarPainelCompartilhamento('importar')">Importar lista</button>
+          <button type="button" id="btn-recolher-compartilhamento" class="btn-recolher-compartilhamento" onclick="reduzirCompartilhamento()" aria-expanded="true" aria-controls="painel-compartilhar painel-importar" title="Reduzir compartilhamento">↑</button>
+        </div>
+        <div id="painel-compartilhar" class="compartilhamento-painel">
+          <textarea id="codigo-compartilhamento" readonly aria-label="Código de compartilhamento"></textarea>
+          <button type="button" class="compartilhamento-confirmar" onclick="copiarCodigoCompartilhamento()"> Copiar código</button>
+          <textarea id="link-compartilhamento" readonly aria-label="Link de compartilhamento"></textarea>
+          <button type="button" class="compartilhamento-confirmar" onclick="copiarLinkCompartilhamento()"> Copiar link</button>
+          <p id="mensagem-compartilhar" class="compartilhamento-mensagem" role="status"></p>
+        </div>
+        <div id="painel-importar" class="compartilhamento-painel">
+          <textarea id="codigo-importacao" placeholder="Cole aqui o código de compartilhamento" aria-label="Código para importar"></textarea>
+          <button type="button" class="compartilhamento-confirmar" onclick="importarListaCompartilhada()">Carregar lista</button>
+          <p id="mensagem-importar" class="compartilhamento-mensagem" role="alert"></p>
+        </div>
       </div>
 
       <div id="modo-criacao-compras" class="mode-section active">
@@ -106,8 +140,8 @@
     <!-- APP AGENDA -->
     <div id="app-agenda" class="app-content">
       <div class="mode-buttons">
-        <button class="mode-btn active" onclick="mudarModoAgenda('criacao')">✏️ Criar</button>
-        <button class="mode-btn" onclick="mudarModoAgenda('leitura')">👁️ Ler</button>
+        <button class="mode-btn active" onclick="mudarModoAgenda('criacao')">Criar</button>
+        <button class="mode-btn" onclick="mudarModoAgenda('leitura')">Ler</button>
       </div>
 
       <div id="modo-criacao-agenda" class="mode-section active">
@@ -148,6 +182,8 @@
     let modoAtualAgenda = 'criacao';
     let topicosExpandidos = {};
     let diasExpandidos = {};
+    const FORMATO_COMPARTILHAMENTO = 'LST1';
+    const VERSAO_COMPARTILHAMENTO = 1;
 
     function salvarCompras() {
       localStorage.setItem('lista_compras_v2', JSON.stringify(dadosCompras));
@@ -155,6 +191,139 @@
 
     function salvarAgenda() {
       localStorage.setItem('agenda_v1', JSON.stringify(dadosAgenda));
+    }
+
+    function alternarPainelCompartilhamento(painel) {
+      document.querySelectorAll('.compartilhamento-painel').forEach(elemento => {
+        elemento.classList.toggle('visivel', elemento.id === `painel-${painel}`);
+      });
+      atualizarBotaoRecolherCompartilhamento(true);
+      if (painel === 'compartilhar') gerarCodigoCompartilhamento();
+      if (painel === 'importar') document.getElementById('codigo-importacao').focus();
+    }
+
+    function reduzirCompartilhamento() {
+      document.querySelectorAll('.compartilhamento-painel').forEach(elemento => elemento.classList.remove('visivel'));
+      atualizarBotaoRecolherCompartilhamento(false);
+    }
+
+    function atualizarBotaoRecolherCompartilhamento(expandido) {
+      const botao = document.getElementById('btn-recolher-compartilhamento');
+      botao.setAttribute('aria-expanded', String(expandido));
+      botao.title = 'Reduzir compartilhamento';
+      botao.textContent = '↑';
+      botao.style.display = expandido ? 'block' : 'none';
+    }
+
+    function codificarCompartilhamento(lista) {
+      const payload = JSON.stringify({ v: VERSAO_COMPARTILHAMENTO, lista });
+      const bytes = new TextEncoder().encode(payload);
+      let binario = '';
+      bytes.forEach(byte => binario += String.fromCharCode(byte));
+      return `${FORMATO_COMPARTILHAMENTO}:${btoa(binario).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+    }
+
+    function decodificarCompartilhamento(codigo) {
+      if (typeof codigo !== 'string' || !codigo.startsWith(`${FORMATO_COMPARTILHAMENTO}:`)) {
+        throw new Error('Código incompatível ou com versão não suportada.');
+      }
+      const parteCodificada = codigo.slice(FORMATO_COMPARTILHAMENTO.length + 1).trim();
+      if (!parteCodificada || !/^[A-Za-z0-9_-]+$/.test(parteCodificada)) {
+        throw new Error('Código de compartilhamento inválido.');
+      }
+      const base64 = parteCodificada.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - parteCodificada.length % 4) % 4);
+      const binario = atob(base64);
+      const bytes = Uint8Array.from(binario, caractere => caractere.charCodeAt(0));
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!payload || payload.v !== VERSAO_COMPARTILHAMENTO || !Array.isArray(payload.lista)) {
+        throw new Error('Código incompatível ou com versão não suportada.');
+      }
+      validarListaCompartilhada(payload.lista);
+      return payload.lista;
+    }
+
+    function validarListaCompartilhada(lista) {
+      const idsTopicos = new Set();
+      lista.forEach(topico => {
+        if (!topico || !Number.isSafeInteger(topico.id) || idsTopicos.has(topico.id) || typeof topico.nome !== 'string' || !Array.isArray(topico.itens)) {
+          throw new Error('A estrutura da lista não é válida.');
+        }
+        idsTopicos.add(topico.id);
+        const idsItens = new Set();
+        topico.itens.forEach(item => {
+          if (!item || !Number.isSafeInteger(item.id) || idsItens.has(item.id) || typeof item.nome !== 'string' || typeof item.marcado !== 'boolean') {
+            throw new Error('A estrutura da lista não é válida.');
+          }
+          idsItens.add(item.id);
+        });
+      });
+    }
+
+    function gerarCodigoCompartilhamento() {
+      const campo = document.getElementById('codigo-compartilhamento');
+      const codigo = codificarCompartilhamento(dadosCompras);
+      campo.value = codigo;
+      const enderecoAtual = window.location.href.split('?')[0].split('#')[0];
+      document.getElementById('link-compartilhamento').value = `${enderecoAtual}?app=compras&lista=${encodeURIComponent(codigo)}`;
+      definirMensagemCompartilhamento('mensagem-compartilhar', 'Código gerado com o estado atual da lista.', false);
+    }
+
+    async function copiarCodigoCompartilhamento() {
+      const codigo = document.getElementById('codigo-compartilhamento').value;
+      copiarTextoCompartilhamento(codigo, 'Código copiado.');
+    }
+
+    async function copiarLinkCompartilhamento() {
+      const link = document.getElementById('link-compartilhamento').value;
+      copiarTextoCompartilhamento(link, 'Link copiado.');
+    }
+
+    async function copiarTextoCompartilhamento(texto, mensagemSucesso) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        definirMensagemCompartilhamento('mensagem-compartilhar', mensagemSucesso, false);
+      } catch {
+        const campo = document.activeElement && campoSelecionadoCompartilhamento(texto);
+        campo.focus();
+        campo.select();
+        definirMensagemCompartilhamento('mensagem-compartilhar', 'Não foi possível copiar automaticamente. Selecione e copie o código.', true);
+      }
+    }
+
+    function campoSelecionadoCompartilhamento(texto) {
+      return document.getElementById(texto === document.getElementById('link-compartilhamento').value ? 'link-compartilhamento' : 'codigo-compartilhamento');
+    }
+
+    function importarListaCompartilhada() {
+      const campo = document.getElementById('codigo-importacao');
+      try {
+        const listaImportada = decodificarCompartilhamento(campo.value.trim());
+        const possuiDados = dadosCompras.length > 0;
+        if (possuiDados && !confirm('A lista atual será substituída pela lista importada. Deseja continuar?')) return;
+        dadosCompras = listaImportada;
+        salvarCompras();
+        topicosExpandidos = {};
+        renderizarCriacaoCompras();
+        if (modoAtualCompras === 'leitura') renderizarLeituraCompras();
+        definirMensagemCompartilhamento('mensagem-importar', 'Lista importada com sucesso.', false);
+      } catch (erro) {
+        definirMensagemCompartilhamento('mensagem-importar', erro.message || 'Não foi possível importar a lista.', true);
+      }
+    }
+
+    function definirMensagemCompartilhamento(id, texto, erro) {
+      const mensagem = document.getElementById(id);
+      mensagem.textContent = texto;
+      mensagem.classList.toggle('erro', erro);
+      mensagem.classList.toggle('sucesso', !erro);
+    }
+
+    function prepararImportacaoDaUrl() {
+      const codigo = new URLSearchParams(window.location.search).get('lista');
+      if (!codigo || appAtual !== 'compras') return;
+      document.getElementById('codigo-importacao').value = codigo;
+      alternarPainelCompartilhamento('importar');
+      definirMensagemCompartilhamento('mensagem-importar', 'Uma lista foi recebida por link. Confira o código e clique em Carregar lista.', false);
     }
 
     function mudarApp(app) {
@@ -520,7 +689,7 @@
       
       const btnLimpar = document.createElement('button');
       btnLimpar.className = 'btn-limpar-marcacoes';
-      btnLimpar.textContent = '🔄 Limpar Marcações';
+      btnLimpar.textContent = 'Limpar Marcações';
       btnLimpar.onclick = limparMarcacoesAgenda;
       container.appendChild(btnLimpar);
     }
@@ -558,14 +727,15 @@
     
     if (appSelecionado === 'agenda') {
       appAtual = 'agenda';
-      document.getElementById('app-title').textContent = '📅 Agenda';
+      document.getElementById('app-title').textContent = 'Agenda';
       document.getElementById('app-compras').classList.remove('active');
       document.getElementById('app-agenda').classList.add('active');
       renderizarCriacaoAgenda();
     } else {
       appAtual = 'compras';
-      document.getElementById('app-title').textContent = '🛒 Lista de Compras';
+      document.getElementById('app-title').textContent = 'Lista de Compras';
       renderizarCriacaoCompras();
+      prepararImportacaoDaUrl();
     }
   </script>
 </body>
